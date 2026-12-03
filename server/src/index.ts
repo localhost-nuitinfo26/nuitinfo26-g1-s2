@@ -8,6 +8,7 @@ import { Live } from './live.js';
 import { createApp } from './app.js';
 import { wireLive } from './wire.js';
 import { startScheduler } from './jobs/scheduler.js';
+import { startKeepAlive } from './jobs/keepAlive.js';
 import { startGithubPolling, syncObjectives } from './integrations/githubApi.js';
 
 async function main() {
@@ -43,11 +44,13 @@ async function main() {
   const scheduler = startScheduler(live);
   void syncObjectives(live);
   const polling = startGithubPolling(live);
+  const keepAlive = startKeepAlive(live);
 
   const shutdown = async (signal: string) => {
     logger.info({ signal }, 'Arrêt en cours…');
     scheduler.stop();
     polling.stop();
+    keepAlive.stop();
     live.sse.stop();
     server.close();
     await persistence.flush();
