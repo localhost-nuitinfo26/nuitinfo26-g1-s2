@@ -1,0 +1,64 @@
+# Blueprint Render : un seul service web (API + flux SSE + front React compilé).
+services:
+  - type: web
+    name: la-nuit-en-direct
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: NIGHT_START
+        value: "2026-12-03T15:39:00+00:00"
+      - key: NIGHT_END
+        value: "2026-12-04T07:01:00+00:00"
+      - key: DISPLAY_TZ
+        value: Africa/Nouakchott
+      - key: DATABASE_URL
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        generateValue: true
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_POLLING
+        value: "false"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      - key: TELEGRAM_ALLOWED_USER_IDS
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_FALLBACK_PROVIDER
+        value: groq
+      - key: AI_MODEL_TEXT
+        sync: false
+      - key: AI_MODEL_VISION
+        sync: false
+      - key: GROQ_MODEL_TEXT
+        sync: false
+      - key: GROQ_MODEL_VISION
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+      - key: DISCORD_APP_ID
+        sync: false
+      - key: DISCORD_PUBLIC_KEY
+        sync: false

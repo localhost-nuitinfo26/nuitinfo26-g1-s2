@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#0c1435"/>
+  <rect x="120" y="100" width="960" height="600" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="10"/>
+  <g font-family="Comic Sans MS, Arial, sans-serif" font-size="44" fill="#1e3a8a">
+    <text x="180" y="190">Plan de la nuit</text>
+    <text x="200" y="280">✔ maquette</text>
+    <text x="200" y="350">✔ API</text>
+    <text x="200" y="420">◻ déploiement</text>
+    <text x="200" y="490">◻ dormir ?</text>
+  </g>
+  <path d="M700 300 l120 -60 l90 120 l-150 90 z" fill="#f5c542" opacity="0.85"/>
+  <text x="790" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="#04071a">BUG</text>
+  <line x1="650" y1="230" x2="960" y2="480" stroke="#ef4444" stroke-width="18" stroke-linecap="round"/>
+  <text x="600" y="800" text-anchor="middle" font-family="Arial, sans-serif" font-size="40" fill="#ffe08a">Photo de démonstration · le tableau blanc</text>
+</svg>

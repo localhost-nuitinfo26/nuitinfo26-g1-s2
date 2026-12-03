@@ -1,0 +1,52 @@
+{
+  "teams": [
+    {
+      "id": "G1",
+      "name": "G1",
+      "color": "#F5C542",
+      "repos": ["nuitinfo26-g1-s1", "nuitinfo26-g1-s2"],
+      "members": [
+        { "display": "Maaloum", "github": "mohamed4252" },
+        { "display": "Mariem", "github": "TODO" },
+        { "display": "Etghane", "github": "etghanehammadi-hue" }
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "G2",
+      "color": "#4FD1C5",
+      "repos": ["nuitinfo26-g2-s3"],
+      "members": [
+        { "display": "Khadija", "github": "TODO" },
+        { "display": "Nezihe", "github": "Eng-Nezou" },
+        { "display": "Souleymane", "github": "Souleymane-rgb" }
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "G3",
+      "color": "#F56565",
+      "repos": ["nuitinfo26-g3-s5"],
+      "members": [
+        { "display": "Mohamed Salem", "github": "abdelwedoudmohamedsalem-glitch" },
+        { "display": "Sidiya", "github": "mohamed-sidiya" },
+        { "display": "Abderrahmane", "github": "Abderahman2002" }
+      ]
+    },
+    {
+      "id": "REGIE",
+      "name": "Régie",
+      "color": "#A0AEC0",
+      "scored": false,
+      "repos": ["nuitinfo26-making-of"],
+      "members": [
+        { "display": "Teyeb", "github": "Teyeb911" }
+      ]
+    }
+  ],
+  "_notes": [
+    "L'équipe d'un événement est trouvée d'abord par le login GitHub de l'auteur, puis par le dépôt.",
+    "nuitinfo26-gX-s4 et nuitinfo26-principal sont partagés : seul le login de l'auteur permet de savoir quel groupe marque.",
+    "Remplacer chaque TODO par le login GitHub réel du membre."
+  ]
+}

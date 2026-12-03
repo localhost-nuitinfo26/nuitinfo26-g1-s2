@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <rect width="1200" height="900" fill="#070c24"/>
+  <g fill="#142050" stroke="#3b5bff" stroke-width="6">
+    <rect x="90" y="220" width="300" height="200" rx="14"/>
+    <rect x="450" y="190" width="300" height="230" rx="14"/>
+    <rect x="810" y="220" width="300" height="200" rx="14"/>
+  </g>
+  <g font-family="Consolas, monospace" font-size="26" fill="#8aff9b">
+    <text x="115" y="270">$ npm test</text><text x="115" y="310">✓ 72 passed</text>
+    <text x="475" y="240">git commit -m</text><text x="475" y="280">"fix: le bug</text><text x="475" y="320">  de 3h du matin"</text>
+    <text x="835" y="270">deploy...</text><text x="835" y="310">🚀 en ligne</text>
+  </g>
+  <rect x="0" y="470" width="1200" height="40" fill="#2b3566"/>
+  <g fill="#1e2d68">
+    <circle cx="240" cy="620" r="70"/><rect x="170" y="680" width="140" height="220" rx="50"/>
+    <circle cx="600" cy="600" r="75"/><rect x="525" y="665" width="150" height="235" rx="50"/>
+    <circle cx="960" cy="620" r="70"/><rect x="890" y="680" width="140" height="220" rx="50"/>
+  </g>
+  <text x="600" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="54" fill="#f5c542">G1 · G2 · G3 = LOCALHOST</text>
+</svg>
