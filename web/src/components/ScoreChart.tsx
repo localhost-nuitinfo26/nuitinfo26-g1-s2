@@ -28,7 +28,8 @@ function niceMax(v: number): number {
 }
 
 function hourLabel(ms: number, tz: string) {
-  return `${new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hour12: false, timeZone: tz }).format(new Date(ms))}h`;
+  const hour = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).formatToParts(new Date(ms)).find((p) => p.type === 'hour')?.value ?? '';
+  return `${Number(hour)}h`;
 }
 
 export function ScoreChart({ points, night, now, big = false }: { points: ScorePoint[]; night: NightInfo; now: Date; big?: boolean }) {
@@ -47,10 +48,13 @@ export function ScoreChart({ points, night, now, big = false }: { points: ScoreP
 
   const start = Date.parse(night.start);
   const end = Date.parse(night.end);
-  const xMax = Math.min(end, Math.max(now.getTime(), start + 30 * 60_000));
+  // Avant le coup d'envoi : le terrain vide sur toute la nuit (15h39 → 7h01), les deux équipes à 0.
+  const before = night.state === 'before';
+  const xMax = before ? end : Math.min(end, Math.max(now.getTime(), start + 30 * 60_000));
 
   // Points en ordre chronologique, bornés à la nuit, plus un point « maintenant » qui prolonge les marches.
   const series = useMemo(() => {
+    if (before) return [{ t: start, team: 0, adversary: 0 }];
     const out: { t: number; team: number; adversary: number }[] = [];
     for (const p of points) {
       const t = Math.min(Math.max(Date.parse(p.t), start), xMax);
@@ -62,7 +66,7 @@ export function ScoreChart({ points, night, now, big = false }: { points: ScoreP
     const last = out.at(-1)!;
     if (last.t < xMax) out.push({ ...last, t: xMax });
     return out;
-  }, [points, start, xMax]);
+  }, [points, start, xMax, before]);
 
   const yMax = niceMax(Math.max(...series.map((p) => Math.max(p.team, p.adversary)), 1));
   const iw = width - PAD.left - padRight(width);
@@ -124,9 +128,7 @@ export function ScoreChart({ points, night, now, big = false }: { points: ScoreP
         </ul>
       </div>
 
-      {night.state === 'before' ? (
-        <p className="mt-3 text-sm text-white/60">La courbe démarre au coup d’envoi.</p>
-      ) : (
+      {(
         <div ref={wrap} className="relative mt-2">
           <svg
             width={width}
@@ -156,11 +158,16 @@ export function ScoreChart({ points, night, now, big = false }: { points: ScoreP
               <path key={s.key} d={path(s.key)} fill="none" stroke={s.color} strokeWidth={big ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" />
             ))}
 
+            {before && (
+              <text x={PAD.left + iw / 2} y={PAD.top + ih / 2} textAnchor="middle" fontSize={fontSize + 2} fill="rgba(255,255,255,0.6)">
+                {iw < 300 ? `Départ à ${hourMinute(night.start, night.tz)}` : `Les courbes démarrent au coup d’envoi (${hourMinute(night.start, night.tz)})`}
+              </text>
+            )}
             {/* Marqueurs de fin, cerclés de la couleur du fond pour rester lisibles au croisement. */}
             {SERIES.map((s) => (
               <circle key={s.key} cx={x(last.t)} cy={y(last[s.key])} r={big ? 6 : 4.5} fill={s.color} stroke={SURFACE} strokeWidth={2} />
             ))}
-            {SERIES.map((s) => (
+            {!before && SERIES.map((s) => (
               <text key={s.key} x={x(last.t) + 10} y={labelY[s.key]} dy="0.32em" fontSize={fontSize + 1} fill="rgba(255,255,255,0.88)" className="tabular-nums">
                 <tspan fontWeight={700}>{last[s.key]}</tspan> {s.key === 'team' ? 'LOCALHOST' : 'Bugs'}
               </text>
