@@ -76,7 +76,10 @@ export function TvPage({ stream }: { stream: LiveStream }) {
             )}
             {slide === 'score' && (
               <div className="grid h-full grid-cols-2 gap-6">
-                <MissionPanel mission={data.mission} teams={data.teams} night={data.night} now={now} />
+                <div className="space-y-5">
+                  <MissionPanel mission={data.mission} teams={data.teams} night={data.night} now={now} />
+                  <JoinQr size={110} compact />
+                </div>
                 <div className="space-y-5">
                   <ScoreChart points={data.scoreTimeline ?? []} night={data.night} now={now} big />
                   <div className="panel p-6">
@@ -109,7 +112,7 @@ export function TvPage({ stream }: { stream: LiveStream }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      {slide !== 'direct' && (
+      {(slide === 'photos' || slide === 'journal') && (
         <div className="absolute right-6 bottom-16 z-20">
           <JoinQr size={96} compact />
         </div>
