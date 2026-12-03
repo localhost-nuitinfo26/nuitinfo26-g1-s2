@@ -20,7 +20,8 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "simulate": "npm run simulate -w server --",
     "telegram:set-webhook": "npm run telegram:set-webhook -w server",
-    "discord:register": "npm run discord:register -w server"
+    "discord:register": "npm run discord:register -w server",
+    "db:reset": "npm run db:reset -w server --"
   },
   "dependencies": {
     "@neon/config": "^1.14.14",
