@@ -45,8 +45,12 @@ function reducer(state: Overview | null, a: Action): Overview | null {
       const ids = new Set(state.events.map((e) => e.id));
       return { ...state, events: [...state.events, ...a.events.filter((e) => !ids.has(e.id))] };
     }
-    case 'score':
-      return { ...state, score: a.score, contributions: a.contributions };
+    case 'score': {
+      const last = state.scoreTimeline?.at(-1);
+      const changed = !last || last.team !== a.score.team || last.adversary !== a.score.adversary;
+      const point = { t: new Date().toISOString(), team: a.score.team, adversary: a.score.adversary };
+      return { ...state, score: a.score, contributions: a.contributions, scoreTimeline: changed ? [...(state.scoreTimeline ?? []), point] : state.scoreTimeline };
+    }
     case 'energy':
       return { ...state, energy: { value: a.value, alert: a.alert } };
     case 'mission':

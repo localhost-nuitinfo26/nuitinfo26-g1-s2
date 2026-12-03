@@ -134,6 +134,32 @@ export function computeScore(events: LiveEvent[]): Score {
   return { team, adversary };
 }
 
+export interface ScorePoint {
+  /** Instant (ISO) où le score a changé. */
+  t: string;
+  team: number;
+  adversary: number;
+}
+
+/** Évolution du score : un point à chaque changement, au plus `max` points (les plus anciens sont regroupés). */
+export function scoreTimeline(events: LiveEvent[], start: Date, max = 300): ScorePoint[] {
+  const points: ScorePoint[] = [{ t: start.toISOString(), team: 0, adversary: 0 }];
+  let team = 0;
+  let adversary = 0;
+  for (const e of events) {
+    if (!e.pointsTeam && !e.pointsAdversary) continue;
+    team += e.pointsTeam;
+    adversary += e.pointsAdversary;
+    const last = points[points.length - 1];
+    if (last.t === e.createdAt) Object.assign(last, { team, adversary });
+    else points.push({ t: e.createdAt, team, adversary });
+  }
+  if (points.length <= max) return points;
+  // Trop de points : on en garde un sur n, en conservant toujours le premier et le dernier.
+  const step = Math.ceil(points.length / max);
+  return points.filter((_, i) => i === 0 || i === points.length - 1 || i % step === 0);
+}
+
 export interface Contribution {
   team: TeamId | 'LOCALHOST';
   points: number;

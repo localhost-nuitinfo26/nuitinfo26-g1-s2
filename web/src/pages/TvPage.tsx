@@ -11,6 +11,7 @@ import { PredictionCard } from '../components/PredictionCard';
 import { BulletinCard, Countdown, Ticker } from '../components/Widgets';
 import { Loading } from './LivePage';
 import { JoinQr } from '../components/JoinQr';
+import { ScoreChart } from '../components/ScoreChart';
 import { useCommentaryVoice, useVoiceSetting, voiceSupported } from '../hooks/useVoice';
 
 const SLIDES = ['direct', 'score', 'photos', 'journal'] as const;
@@ -77,11 +78,11 @@ export function TvPage({ stream }: { stream: LiveStream }) {
               <div className="grid h-full grid-cols-2 gap-6">
                 <MissionPanel mission={data.mission} teams={data.teams} night={data.night} now={now} />
                 <div className="space-y-5">
-                  <EnergyGauge value={data.energy.value} alert={data.energy.alert} interactive={false} />
+                  <ScoreChart points={data.scoreTimeline ?? []} night={data.night} now={now} big />
                   <div className="panel p-6">
                     <h2 className="font-display text-4xl text-gold-300">La nuit en chiffres</h2>
                     <ul className="mt-3 space-y-2 text-2xl">
-                      {data.ticker.slice(0, 6).map((l) => (
+                      {data.ticker.slice(0, 4).map((l) => (
                         <li key={l}>{l}</li>
                       ))}
                       {data.ticker.length === 0 && <li className="text-white/60">Les premiers chiffres arrivent…</li>}

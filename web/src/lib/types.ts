@@ -194,7 +194,14 @@ export interface Overview {
   };
   summary: NightSummary | null;
   viewers: Viewers;
+  scoreTimeline: ScorePoint[];
   events: LiveEvent[];
+}
+
+export interface ScorePoint {
+  t: string;
+  team: number;
+  adversary: number;
 }
 
 export interface Viewers {

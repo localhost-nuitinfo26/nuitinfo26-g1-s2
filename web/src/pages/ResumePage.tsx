@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import type { LiveStream } from '../hooks/useLiveStream';
 import { hourMinute, TYPE_META } from '../lib/format';
 import { Lightbox } from '../components/PhotoWall';
+import { ScoreChart } from '../components/ScoreChart';
 import { Loading } from './LivePage';
 
 /** Page « Résumé de la nuit », générée au coup de sifflet final. */
@@ -31,6 +32,8 @@ export function ResumePage({ stream }: { stream: LiveStream }) {
           </p>
           <p className="text-white/60">LOCALHOST · Fatigue &amp; Bugs</p>
         </motion.section>
+
+        {data.night.state !== 'before' && <ScoreChart points={data.scoreTimeline ?? []} night={data.night} now={new Date(data.night.state === 'ended' ? data.night.end : Date.now())} />}
 
         {data.night.state !== 'ended' && (
           <p className="panel p-4 text-center text-white/70">

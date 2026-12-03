@@ -7,7 +7,7 @@ import { currentPrediction, publicPrediction, votePrediction } from '../communit
 import { castFinalVote, finalVoteWinners, momentCandidates, mvpCandidates } from '../community/votes.js';
 import { finalVotesOpen } from '../jobs/nightWindow.js';
 import { getSummary } from '../jobs/bulletin.js';
-import { RULES } from '../domain/scoring.js';
+import { RULES, scoreTimeline } from '../domain/scoring.js';
 import { isEnergyAlert } from '../domain/energy.js';
 
 export function overview(live: Live) {
@@ -18,6 +18,7 @@ export function overview(live: Live) {
   return {
     night: { ...night, votesOpen },
     score: live.score(),
+    scoreTimeline: scoreTimeline(live.state.events, live.window.start),
     contributions: live.contributions(),
     teams: live.teams.publicInfo(),
     mission: live.mission(),

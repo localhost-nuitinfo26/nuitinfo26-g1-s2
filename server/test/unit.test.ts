@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { signGithub, verifyGithubSignature, safeEqual } from '../src/webhooks/signature.js';
 import { cleanMessage, commitKind, parseGithub } from '../src/domain/githubParse.js';
-import { computeContributions, scorePush, POINTS } from '../src/domain/scoring.js';
+import { computeContributions, scorePush, scoreTimeline, POINTS } from '../src/domain/scoring.js';
 import { applyEnergy, decayFor, energyForPush } from '../src/domain/energy.js';
 import { applyIssue, missionProgress } from '../src/domain/mission.js';
 import { decideIdle, emptyIdleMemory } from '../src/story/idle.js';
@@ -264,5 +264,28 @@ describe('modération IA', () => {
   });
   it('nettoie guillemets et préfixes', () => {
     expect(moderate('« Commentaire : Allez LOCALHOST »', 220).text).toBe('Allez LOCALHOST');
+  });
+});
+
+describe('film du match', () => {
+  const ev = (createdAt: string, pointsTeam: number, pointsAdversary = 0) => ({ createdAt, pointsTeam, pointsAdversary }) as unknown as LiveEventLike;
+  type LiveEventLike = Parameters<typeof scoreTimeline>[0][number];
+  const start = new Date('2026-12-03T15:39:00Z');
+
+  it('cumule le score à chaque changement, en partant de 0 au coup d’envoi', () => {
+    const t = scoreTimeline([ev('2026-12-03T16:00:00Z', 3), ev('2026-12-03T16:10:00Z', 0), ev('2026-12-03T16:20:00Z', 0, 5), ev('2026-12-03T16:20:00Z', 8)], start);
+    expect(t).toEqual([
+      { t: start.toISOString(), team: 0, adversary: 0 },
+      { t: '2026-12-03T16:00:00Z', team: 3, adversary: 0 },
+      { t: '2026-12-03T16:20:00Z', team: 11, adversary: 5 },
+    ]);
+  });
+
+  it('limite le nombre de points en gardant le premier et le dernier', () => {
+    const many = Array.from({ length: 1000 }, (_, i) => ev(new Date(start.getTime() + (i + 1) * 60_000).toISOString(), 1));
+    const t = scoreTimeline(many, start, 300);
+    expect(t.length).toBeLessThanOrEqual(301);
+    expect(t[0].team).toBe(0);
+    expect(t.at(-1)!.team).toBe(1000);
   });
 });

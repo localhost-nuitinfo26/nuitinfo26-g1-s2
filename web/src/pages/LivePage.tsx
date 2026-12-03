@@ -9,6 +9,7 @@ import { MissionPanel } from '../components/MissionPanel';
 import { EnergyGauge } from '../components/EnergyGauge';
 import { Feed } from '../components/Feed';
 import { CelebrationOverlay } from '../components/Celebration';
+import { ScoreChart } from '../components/ScoreChart';
 import { PredictionCard } from '../components/PredictionCard';
 import { Lightbox, PhotoWall } from '../components/PhotoWall';
 import { BulletinCard, Countdown, Encouragements, FinalVotes, RulesModal, Ticker } from '../components/Widgets';
@@ -66,6 +67,7 @@ export function LivePage({ stream }: { stream: LiveStream }) {
         <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)_320px]">
           <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
             <MissionPanel mission={data.mission} teams={data.teams} night={data.night} now={now} />
+            <ScoreChart points={data.scoreTimeline ?? []} night={data.night} now={now} />
             <EnergyGauge value={data.energy.value} alert={data.energy.alert} interactive={data.night.state !== 'ended'} />
             <div className="hidden lg:block">
               <Encouragements presets={data.encouragements} />
