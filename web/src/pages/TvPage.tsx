@@ -17,12 +17,26 @@ import { useCommentaryVoice, useVoiceSetting, voiceSupported } from '../hooks/us
 const SLIDES = ['direct', 'score', 'photos', 'journal'] as const;
 type Slide = (typeof SLIDES)[number];
 const ROTATE_MS = 20_000;
+/** La TV est dessinée pour un écran 1920×1080, puis mise à l'échelle de l'écran réel (comme une diapo). */
+const STAGE = { w: 1920, h: 1080 };
+
+function useStageScale() {
+  const fit = () => Math.min(window.innerWidth / STAGE.w, window.innerHeight / STAGE.h);
+  const [scale, setScale] = useState(fit);
+  useEffect(() => {
+    const onResize = () => setScale(fit());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return scale;
+}
 
 /** Mode projection pour la salle : plein écran, sans boutons, rotation toutes les 20 s. */
 export function TvPage({ stream }: { stream: LiveStream }) {
   const { data, connected, celebration, nextCelebration, cheers, skew, newIds } = stream;
   const now = new Date(useNow().getTime() + skew);
   const [index, setIndex] = useState(0);
+  const scale = useStageScale();
   // Sur l'écran de la salle : un clic (ou la touche V) active la voix du commentateur.
   const [voice, setVoice] = useVoiceSetting(false);
   useCommentaryVoice(data?.events, voice);
@@ -57,7 +71,12 @@ export function TvPage({ stream }: { stream: LiveStream }) {
   const tz = data.night.tz;
 
   return (
-    <div className="stars relative flex h-dvh flex-col overflow-hidden p-6 pb-14">
+    <div className="stars fixed inset-0 overflow-hidden">
+      {/* La scène garde toujours ses proportions et reste centrée : rien ne passe sous le bandeau, quel que soit l'écran. */}
+      <div
+        className="absolute top-1/2 left-1/2 flex flex-col overflow-hidden p-6 pb-14"
+        style={{ width: STAGE.w, height: STAGE.h, transform: `translate(-50%, -50%) scale(${scale})` }}
+      >
       <ScoreBoard score={data.score} contributions={data.contributions} teams={data.teams} night={data.night} connected={connected} now={now} viewers={data.viewers?.count} big />
       <div className="relative mt-5 min-h-0 flex-1">
         <AnimatePresence mode="wait">
@@ -124,6 +143,7 @@ export function TvPage({ stream }: { stream: LiveStream }) {
       )}
       <Ticker lines={data.ticker} cheers={cheers} />
       <CelebrationOverlay celebration={celebration} onDone={nextCelebration} />
+      </div>
     </div>
   );
 }

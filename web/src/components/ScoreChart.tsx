@@ -36,8 +36,8 @@ export function ScoreChart({ points, night, now, big = false }: { points: ScoreP
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   const [hover, setHover] = useState<number | null>(null);
-  // Sur un écran de salle peu haut (ex. 1366×768), la courbe se fait plus basse pour laisser la place aux chiffres.
-  const height = big ? (window.innerHeight < 900 ? 200 : 300) : 190;
+  // La TV est une scène fixe de 1920×1080 mise à l'échelle : la hauteur de la grande courbe ne dépend pas de l'écran.
+  const height = big ? 300 : 190;
 
   useEffect(() => {
     const el = wrap.current;
