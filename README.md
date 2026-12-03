@@ -79,8 +79,9 @@ TEST_DATABASE_URL=postgres://postgres:test@localhost:55432/nuit npm test
 ### 1. La base de données (Neon recommandé, ou Supabase)
 
 1. Créez un projet gratuit sur [Neon](https://neon.tech) (ou Supabase).
-2. Copiez la chaîne de connexion PostgreSQL dans `DATABASE_URL` (avec `?sslmode=require`).
-3. Rien d'autre à faire : les migrations s'appliquent toutes seules au démarrage.
+2. Avec la CLI Neon (`npm i -g neon`) : `neon login`, puis `neon deploy` à la racine du dépôt (le projet est décrit dans `neon.ts`). Elle remplit `DATABASE_URL` (connexion via le pooler, pour l'application) et `DATABASE_URL_UNPOOLED` (connexion directe, pour les migrations) dans `.env`. Sans la CLI : copiez la chaîne de connexion dans `DATABASE_URL`.
+3. Sur Render, recopiez ces deux valeurs dans les variables d'environnement du service.
+4. Rien d'autre à faire : les migrations s'appliquent toutes seules au démarrage.
 
 > Pas de SQLite ni de fichier local : le disque de Render est effacé à chaque redémarrage. Les photos sont stockées en base (WebP, 1280 px max, ~200 Ko).
 

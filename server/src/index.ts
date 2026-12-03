@@ -14,9 +14,11 @@ async function main() {
   const config = loadConfig();
   let persistence: Persistence;
   if (config.DATABASE_URL) {
-    const pool = createPool(config.DATABASE_URL);
-    await migrate(pool);
-    persistence = new PgPersistence(pool);
+    // Migrations par la connexion directe (recommandé par Neon), puis le pooler pour l'application.
+    const migrationPool = createPool(config.DATABASE_URL_UNPOOLED ?? config.DATABASE_URL, 1);
+    const applied = await migrate(migrationPool).finally(() => migrationPool.end());
+    logger.info({ applied: applied.length }, 'Base PostgreSQL prête');
+    persistence = new PgPersistence(createPool(config.DATABASE_URL));
   } else {
     if (config.NODE_ENV === 'production') logger.warn('DATABASE_URL absent : tout est gardé en mémoire et sera perdu au redémarrage !');
     persistence = new MemoryPersistence();

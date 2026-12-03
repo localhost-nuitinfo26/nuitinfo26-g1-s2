@@ -26,6 +26,8 @@ const schema = z.object({
   DISPLAY_TZ: z.string().default('Africa/Nouakchott'),
 
   DATABASE_URL: optionalString,
+  /** Connexion directe (sans le pooler de Neon), utilisée pour les migrations. */
+  DATABASE_URL_UNPOOLED: optionalString,
 
   GITHUB_WEBHOOK_SECRET: optionalString,
   GITHUB_TOKEN: optionalString,

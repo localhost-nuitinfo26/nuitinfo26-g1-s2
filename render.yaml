@@ -28,6 +28,8 @@ services:
         value: Africa/Nouakchott
       - key: DATABASE_URL
         sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
       - key: GITHUB_WEBHOOK_SECRET
         generateValue: true
       - key: GITHUB_TOKEN

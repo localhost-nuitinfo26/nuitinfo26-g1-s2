@@ -4,8 +4,13 @@
   "version": "1.0.0",
   "description": "La Nuit en Direct : le making-of automatisé de l'équipe LOCALHOST (Nuit de l'Info 2026)",
   "type": "module",
-  "workspaces": ["server", "web"],
-  "engines": { "node": ">=22" },
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "npm run dev -w server",
     "dev:web": "npm run dev -w web",
@@ -16,5 +21,9 @@
     "simulate": "npm run simulate -w server --",
     "telegram:set-webhook": "npm run telegram:set-webhook -w server",
     "discord:register": "npm run discord:register -w server"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17"
   }
 }

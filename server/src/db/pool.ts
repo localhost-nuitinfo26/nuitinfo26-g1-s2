@@ -1,13 +1,14 @@
 import pg from 'pg';
 import { logger } from '../lib/logger.js';
 
-export function createPool(databaseUrl: string): pg.Pool {
+export function createPool(databaseUrl: string, max = 5): pg.Pool {
   const local = /localhost|127\.0\.0\.1/.test(databaseUrl);
+  // Neon : certificat public, vérifié. Autres hébergeurs (Supabase…) : TLS sans vérification du certificat.
+  const neon = /\.neon\.tech/.test(databaseUrl);
   const pool = new pg.Pool({
     connectionString: databaseUrl,
-    // Neon et Supabase exigent TLS ; en local on s'en passe.
-    ssl: local || /sslmode=disable/.test(databaseUrl) ? undefined : { rejectUnauthorized: false },
-    max: 5,
+    ssl: local || /sslmode=disable/.test(databaseUrl) ? undefined : { rejectUnauthorized: neon },
+    max,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
   });
