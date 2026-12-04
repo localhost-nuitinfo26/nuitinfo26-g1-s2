@@ -4,6 +4,8 @@
 
 > One Team. One Mission. One Story.
 
+**Livraison du défi** (liens, réels, itérations) : voir [LIVRAISON.md](LIVRAISON.md).
+
 La nuit est retransmise comme un **match en direct**, commenté par une **IA narratrice**. L'adversaire n'est pas un autre groupe : G1, G2 et G3 jouent ensemble et affrontent **la Fatigue et les Bugs**. Tout ce qui est raconté vient d'un vrai événement (GitHub, photo validée, vote du public…).
 
 | Page | Rôle |
