@@ -21,10 +21,10 @@ export function LivePage({ stream }: { stream: LiveStream }) {
   const [sound, setSound] = useState(isSoundEnabled());
   const [voice, setVoice] = useVoiceSetting(true);
   useCommentaryVoice(data?.events, voice);
-  const [photo, setPhoto] = useState<{ url: string; caption: string } | null>(null);
+  const [photo, setPhoto] = useState<{ url: string; caption: string; videoUrl?: string | null } | null>(null);
   const openPhoto = useCallback((p: Photo | LiveEvent) => {
-    if ('url' in p) setPhoto({ url: p.url, caption: p.caption });
-    else if (p.photoUrl) setPhoto({ url: p.photoUrl, caption: p.commentary ?? '' });
+    if ('url' in p) setPhoto({ url: p.url, caption: p.caption, videoUrl: p.videoUrl });
+    else if (p.photoUrl) setPhoto({ url: p.photoUrl, caption: p.commentary ?? '', videoUrl: p.videoUrl });
   }, []);
   const closePhoto = useCallback(() => setPhoto(null), []);
 

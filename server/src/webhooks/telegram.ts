@@ -1,7 +1,7 @@
 import { Router, json } from 'express';
 import type { Live } from '../live.js';
 import { logger } from '../lib/logger.js';
-import { publishPhoto, receivePhoto, rejectPhoto, sendPreview } from '../community/photos.js';
+import { placeholderPoster, publishPhoto, receivePhoto, rejectPhoto, sendPreview, VIDEO_MAX_BYTES } from '../community/photos.js';
 import { createAnnouncement } from '../community/announcements.js';
 import { LIMITS } from '../ai/prompts.js';
 import { safeEqual } from './signature.js';
@@ -52,7 +52,7 @@ export function telegramWebhookRouter(live: Live) {
       await live.telegram.sendMessage(
         chatId,
         allowed(userId)
-          ? 'Bienvenue dans la régie photo de La Nuit en Direct 📸\nEnvoyez une photo : je propose une légende, vous validez d’un clic.\n/annonce <texte> : publier une annonce.'
+          ? 'Bienvenue dans la régie photo de La Nuit en Direct 📸\nEnvoyez une photo ou une vidéo (20 Mo max) : je propose une légende, vous validez d’un clic.\n/annonce <texte> : publier une annonce.'
           : 'Bonjour ! Ce bot alimente « La Nuit en Direct » de LOCALHOST. Envoyez /id pour connaître votre identifiant.',
       );
       return;
@@ -70,6 +70,25 @@ export function telegramWebhookRouter(live: Live) {
       }
       createAnnouncement(live, body.slice(0, 280), false, 'telegram');
       await live.telegram.sendMessage(chatId, '📣 Annonce publiée en direct.');
+      return;
+    }
+
+    const video: Obj | null =
+      msg.video ?? msg.video_note ?? msg.animation ?? (typeof msg.document?.mime_type === 'string' && msg.document.mime_type.startsWith('video/') ? msg.document : null);
+    if (video?.file_id) {
+      if (Number(video.file_size ?? 0) > VIDEO_MAX_BYTES) {
+        await live.telegram.sendMessage(chatId, '🎬 Vidéo trop lourde : 20 Mo maximum. Coupez-la (30 s environ) ou envoyez une photo.');
+        return;
+      }
+      await live.telegram.sendMessage(chatId, '🎬 Vidéo reçue, je prépare une légende…');
+      const thumbId: string | undefined = video.thumbnail?.file_id ?? video.thumb?.file_id;
+      const poster = thumbId ? await live.telegram.downloadFile(thumbId) : await placeholderPoster();
+      await receivePhoto(live, {
+        buffer: poster,
+        senderCaption: msg.caption ?? null,
+        telegram: { chatId, fileId: video.file_id },
+        video: { fileId: video.file_id, mime: typeof video.mime_type === 'string' && video.mime_type.startsWith('video/') ? video.mime_type : 'video/mp4' },
+      });
       return;
     }
 

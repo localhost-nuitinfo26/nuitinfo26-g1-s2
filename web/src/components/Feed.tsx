@@ -4,6 +4,7 @@ import type { LiveEvent, TeamInfo } from '../lib/types';
 import { hourMinute, TONE_CLASSES, TYPE_META, teamColor } from '../lib/format';
 import { api } from '../lib/api';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { PlayBadge } from './PhotoWall';
 
 /** Effet machine à écrire, uniquement pour un commentaire qui arrive en direct. */
 export function Typewriter({ text, animate }: { text: string; animate: boolean }) {
@@ -122,8 +123,9 @@ export const EventCard = memo(function EventCard({ event, teams, tz, emojis, isN
           </div>
           <h3 className={`mt-1 font-semibold break-words text-white ${large ? 'text-2xl' : 'text-base'}`}>{bulletin ? event.title : event.type === 'photo' ? '' : event.title}</h3>
           {event.photoUrl && (
-            <button onClick={() => onPhoto?.(event)} className="focus-ring mt-2 block w-full overflow-hidden rounded-xl" aria-label="Agrandir la photo">
+            <button onClick={() => onPhoto?.(event)} className="focus-ring relative mt-2 block w-full overflow-hidden rounded-xl" aria-label={event.videoUrl ? 'Lire la vidéo' : 'Agrandir la photo'}>
               <img src={event.photoUrl} alt={event.commentary ?? 'Photo de la nuit'} loading="lazy" className="max-h-96 w-full object-cover transition hover:scale-[1.02]" />
+              {event.videoUrl && <PlayBadge size={28} />}
             </button>
           )}
           <p className={`mt-1.5 leading-relaxed ${bulletin ? 'text-white/90' : 'text-white/80'} ${large ? 'text-xl' : 'text-[0.95rem]'}`}>

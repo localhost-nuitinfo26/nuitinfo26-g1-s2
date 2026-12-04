@@ -44,6 +44,8 @@ export interface LiveEvent {
   pointsAdversary: number;
   isHighlight: boolean;
   photoUrl: string | null;
+  /** Pour une vidéo : photoUrl est sa vignette, videoUrl la vidéo. */
+  videoUrl?: string | null;
   reactions: Record<string, number>;
   meta: Record<string, unknown>;
   createdAt: string;
@@ -130,6 +132,8 @@ export interface Photo {
   id: number;
   eventId: number;
   url: string;
+  /** Présent pour une vidéo : `url` est alors sa vignette. */
+  videoUrl?: string;
   caption: string;
   width: number;
   height: number;

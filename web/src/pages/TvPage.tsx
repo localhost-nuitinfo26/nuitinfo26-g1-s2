@@ -117,7 +117,11 @@ export function TvPage({ stream }: { stream: LiveStream }) {
               <div className="grid h-full grid-cols-3 grid-rows-2 gap-4">
                 {data.photos.slice(0, 6).map((p) => (
                   <figure key={p.id} className="relative overflow-hidden rounded-2xl">
-                    <img src={p.url} alt={p.caption} className="h-full w-full object-cover" />
+                    {p.videoUrl ? (
+                      <video src={p.videoUrl} poster={p.url} autoPlay muted loop playsInline className="h-full w-full object-cover" aria-label={p.caption} />
+                    ) : (
+                      <img src={p.url} alt={p.caption} className="h-full w-full object-cover" />
+                    )}
                     <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night-950/95 to-transparent p-4 text-lg">{p.caption}</figcaption>
                   </figure>
                 ))}

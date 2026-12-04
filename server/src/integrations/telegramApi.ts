@@ -52,6 +52,27 @@ export class TelegramApi {
     });
   }
 
+  sendVideo(chatId: number, fileId: string, caption: string, buttons?: InlineButton[][]) {
+    return this.call<{ message_id: number }>('sendVideo', {
+      chat_id: chatId,
+      video: fileId,
+      caption: caption.slice(0, 1000),
+      ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}),
+    });
+  }
+
+  /** Adresse de téléchargement d'un fichier hébergé par Telegram (valable au moins une heure). Elle contient le jeton : jamais envoyée au navigateur. */
+  async fileUrl(fileId: string): Promise<string> {
+    const file = await this.call<{ file_path?: string }>('getFile', { file_id: fileId });
+    if (!file.file_path) throw new Error('getFile sans file_path');
+    return `https://api.telegram.org/file/bot${this.token}/${file.file_path}`;
+  }
+
+  /** Lit un fichier Telegram (adresse donnée par fileUrl), éventuellement par morceau (en-tête Range). */
+  openFile(url: string, range: string | undefined, signal: AbortSignal) {
+    return this.fetchImpl(url, { headers: range ? { range } : {}, signal });
+  }
+
   answerCallback(callbackQueryId: string, text?: string) {
     return this.call('answerCallbackQuery', { callback_query_id: callbackQueryId, ...(text ? { text } : {}) });
   }

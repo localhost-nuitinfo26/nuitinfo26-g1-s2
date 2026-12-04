@@ -224,6 +224,7 @@ export class Live {
       pointsAdversary: e.pointsAdversary,
       isHighlight: e.isHighlight,
       photoUrl: e.photoId ? `/api/photos/${e.photoId}` : null,
+      videoUrl: e.photoId && this.state.photos.get(e.photoId)?.mime.startsWith('video/') ? `/api/photos/${e.photoId}/video` : null,
       reactions: this.state.reactions.get(e.id) ?? {},
       meta: publicMeta(e.meta),
       createdAt: e.createdAt,
@@ -298,7 +299,8 @@ export class Live {
       if (e.type !== 'photo' || e.hidden || !e.photoId) continue;
       const p = this.state.photos.get(e.photoId);
       if (!p || p.status !== 'published') continue;
-      out.push({ id: p.id, eventId: e.id, url: `/api/photos/${p.id}`, caption: e.commentary ?? e.title, width: p.width, height: p.height, createdAt: e.createdAt });
+      const videoUrl = p.mime.startsWith('video/') ? `/api/photos/${p.id}/video` : undefined;
+      out.push({ id: p.id, eventId: e.id, url: `/api/photos/${p.id}`, videoUrl, caption: e.commentary ?? e.title, width: p.width, height: p.height, createdAt: e.createdAt });
     }
     return out;
   }

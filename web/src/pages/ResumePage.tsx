@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import type { LiveStream } from '../hooks/useLiveStream';
 import { hourMinute, TYPE_META } from '../lib/format';
-import { Lightbox } from '../components/PhotoWall';
+import { Lightbox, PlayBadge } from '../components/PhotoWall';
 import { ScoreChart } from '../components/ScoreChart';
 import { Loading } from './LivePage';
 
 /** Page « Résumé de la nuit », générée au coup de sifflet final. */
 export function ResumePage({ stream }: { stream: LiveStream }) {
   const { data } = stream;
-  const [photo, setPhoto] = useState<{ url: string; caption: string } | null>(null);
+  const [photo, setPhoto] = useState<{ url: string; caption: string; videoUrl?: string | null } | null>(null);
   if (!data) return <Loading error={stream.error} />;
   const summary = data.summary;
   const score = summary?.score ?? data.score;
@@ -117,8 +117,9 @@ export function ResumePage({ stream }: { stream: LiveStream }) {
             <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {data.photos.map((p) => (
                 <li key={p.id}>
-                  <button className="focus-ring block aspect-square w-full overflow-hidden rounded-lg" onClick={() => setPhoto({ url: p.url, caption: p.caption })} aria-label={`Agrandir : ${p.caption}`}>
+                  <button className="focus-ring relative block aspect-square w-full overflow-hidden rounded-lg" onClick={() => setPhoto({ url: p.url, caption: p.caption, videoUrl: p.videoUrl })} aria-label={`${p.videoUrl ? 'Lire la vidéo' : 'Agrandir'} : ${p.caption}`}>
                     <img src={p.url} alt={p.caption} loading="lazy" className="h-full w-full object-cover" />
+                    {p.videoUrl && <PlayBadge />}
                   </button>
                 </li>
               ))}

@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream';
+import type { ReadableStream as NodeWebStream } from 'node:stream/web';
 import { Router, json, type Request, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
@@ -9,6 +11,7 @@ import { finalVotesOpen } from '../jobs/nightWindow.js';
 import { getSummary } from '../jobs/bulletin.js';
 import { RULES, scoreTimeline } from '../domain/scoring.js';
 import { isEnergyAlert } from '../domain/energy.js';
+import { logger } from '../lib/logger.js';
 
 export function overview(live: Live) {
   const now = live.now();
@@ -84,7 +87,45 @@ export function publicRouter(live: Live) {
     const ev = p?.eventId ? live.state.eventsById.get(p.eventId) : undefined;
     // Seules les photos publiées (et non masquées par la Régie) sont servies.
     if (!p || p.status !== 'published' || !p.data || !ev || ev.hidden) return void res.status(404).json({ error: 'Photo introuvable' });
-    res.set({ 'Content-Type': p.mime, 'Cache-Control': 'public, max-age=300' }).send(p.data);
+    // Pour une vidéo, `data` est sa vignette (WebP).
+    res.set({ 'Content-Type': p.mime.startsWith('video/') ? 'image/webp' : p.mime, 'Cache-Control': 'public, max-age=300' }).send(p.data);
+  });
+
+  // Vidéo : relayée depuis Telegram (rien n'est stocké chez nous), avec la lecture par morceaux (Range) pour avancer dans la vidéo.
+  const videoLinks = new Map<number, { url: string; at: number }>();
+  router.get('/photos/:id/video', async (req, res) => {
+    const id = Number(req.params.id);
+    const p = live.state.photos.get(id);
+    const ev = p?.eventId ? live.state.eventsById.get(p.eventId) : undefined;
+    if (!p || p.status !== 'published' || !p.mime.startsWith('video/') || !p.telegramFileId || !ev || ev.hidden || !live.telegram.configured) {
+      return void res.status(404).json({ error: 'Vidéo introuvable' });
+    }
+    const abort = new AbortController();
+    res.on('close', () => abort.abort());
+    try {
+      let link = videoLinks.get(id);
+      if (!link || Date.now() - link.at > 45 * 60_000) {
+        link = { url: await live.telegram.fileUrl(p.telegramFileId), at: Date.now() };
+        videoLinks.set(id, link);
+      }
+      const range = req.get('range');
+      const upstream = await live.telegram.openFile(link.url, range, abort.signal);
+      if (!upstream.ok || !upstream.body) {
+        videoLinks.delete(id);
+        return void res.status(502).json({ error: 'Vidéo indisponible pour le moment' });
+      }
+      res.status(upstream.status);
+      for (const h of ['content-length', 'content-range', 'accept-ranges']) {
+        const v = upstream.headers.get(h);
+        if (v) res.set(h, v);
+      }
+      res.set({ 'Content-Type': p.mime, 'Cache-Control': 'public, max-age=300' });
+      Readable.fromWeb(upstream.body as unknown as NodeWebStream).pipe(res);
+    } catch (err) {
+      if (!res.headersSent) res.status(502).json({ error: 'Vidéo indisponible pour le moment' });
+      else res.end();
+      if (!abort.signal.aborted) logger.warn({ err: (err as Error).message }, 'Vidéo Telegram : relais en échec');
+    }
   });
 
   router.post('/energy', (req, res) => {

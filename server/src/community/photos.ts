@@ -7,6 +7,19 @@ import type { Photo } from '../domain/types.js';
 import { logger } from '../lib/logger.js';
 
 export const PHOTO_MAX_SIDE = 1280;
+/** Limite de la Bot API Telegram pour qu'un bot récupère un fichier. */
+export const VIDEO_MAX_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Une vidéo reste hébergée chez Telegram : on ne garde que son aperçu (petite image WebP) et son file_id.
+ * Le champ `mime` garde le type d'origine (video/mp4…), ce qui distingue une vidéo d'une photo.
+ */
+export const isVideo = (p: { mime: string }) => p.mime.startsWith('video/');
+
+/** Aperçu de secours quand Telegram ne fournit pas de vignette. */
+export function placeholderPoster() {
+  return sharp({ create: { width: 720, height: 1280, channels: 3, background: '#0c1435' } }).png().toBuffer();
+}
 export const CONSENT_REMINDER = 'Toutes les personnes visibles sont d’accord ?';
 
 export function previewButtons(photoId: number) {
@@ -25,6 +38,8 @@ export interface IncomingPhoto {
   telegram?: { chatId: number; fileId: string };
   /** Simulateur : publie sans validation humaine. */
   autoPublish?: boolean;
+  /** Vidéo : `buffer` est alors sa vignette, la vidéo elle-même reste chez Telegram. */
+  video?: { fileId: string; mime: string };
 }
 
 /** Recompresse en WebP (1280 px max), enregistre en « pending » et lance la légende IA. */
@@ -39,7 +54,7 @@ export async function receivePhoto(live: Live, input: IncomingPhoto): Promise<Ph
     id: live.state.nextId('photo'),
     eventId: null,
     status: 'pending',
-    mime: 'image/webp',
+    mime: input.video ? input.video.mime : 'image/webp',
     data,
     width: info.width,
     height: info.height,
@@ -47,7 +62,7 @@ export async function receivePhoto(live: Live, input: IncomingPhoto): Promise<Ph
     finalCaption: null,
     telegramMessageId: null,
     telegramChatId: input.telegram?.chatId ?? null,
-    telegramFileId: input.telegram?.fileId ?? null,
+    telegramFileId: input.video?.fileId ?? input.telegram?.fileId ?? null,
     createdAt: live.now().toISOString(),
   };
   live.state.photos.set(photo.id, photo);
@@ -81,7 +96,8 @@ export async function sendPreview(live: Live, photo: Photo) {
   if (!photo.telegramChatId || !photo.telegramFileId || !live.telegram.configured) return;
   try {
     const caption = photo.finalCaption ?? photo.proposedCaption ?? '';
-    const msg = await live.telegram.sendPhoto(
+    const send = isVideo(photo) ? live.telegram.sendVideo.bind(live.telegram) : live.telegram.sendPhoto.bind(live.telegram);
+    const msg = await send(
       photo.telegramChatId,
       photo.telegramFileId,
       `Légende proposée :\n« ${caption} »\n\n⚠️ ${CONSENT_REMINDER}`,
