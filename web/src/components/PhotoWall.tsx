@@ -55,7 +55,7 @@ export function Lightbox({ photo, onClose }: { photo: { url: string; caption: st
         <motion.div className="fixed inset-0 z-40 grid place-items-center bg-night-950/90 p-4 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} role="dialog" aria-modal="true" aria-label={photo.videoUrl ? 'Vidéo' : 'Photo agrandie'}>
           <motion.figure initial={{ scale: 0.92 }} animate={{ scale: 1 }} className="relative max-h-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             {photo.videoUrl ? (
-              <video src={photo.videoUrl} poster={photo.url} controls autoPlay playsInline className="max-h-[80vh] rounded-2xl bg-black shadow-2xl" aria-label={photo.caption} />
+              <video src={photo.videoUrl} poster={photo.url} controls autoPlay playsInline className="mx-auto block h-[75vh] max-w-full rounded-2xl bg-black object-contain shadow-2xl" aria-label={photo.caption} />
             ) : (
               <img src={photo.url} alt={photo.caption} className="max-h-[80vh] rounded-2xl object-contain shadow-2xl" />
             )}
